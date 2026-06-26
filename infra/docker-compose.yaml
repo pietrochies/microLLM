@@ -1,0 +1,68 @@
+services:
+  agent-service:
+    build:
+      context: ../services/agent-service
+    container_name: agent-service
+    environment:
+      MEMORY_SERVICE_URL: http://memory-service:8002
+      LLM_GATEWAY_URL: http://llm-gateway:8001
+      TOOL_REGISTRY_URL: http://tool-registry:8003
+    ports:
+      - "8000:8000"
+    depends_on:
+      - memory-service
+      - llm-gateway
+      - tool-registry
+
+  llm-gateway:
+    build:
+      context: ../services/llm-gateway
+    container_name: llm-gateway
+    environment:
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: llama3.2:1b
+    ports:
+      - "8001:8001"
+    depends_on:
+      - ollama
+
+  memory-service:
+    build:
+      context: ../services/memory-service
+    container_name: memory-service
+    ports:
+      - "8002:8002"
+
+  tool-registry:
+    build:
+      context: ../services/tool-registry
+    container_name: tool-registry
+    ports:
+      - "8003:8003"
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.62.0
+    container_name: jaeger
+    ports:
+      - "16686:16686"
+      - "4317:4317"
+      - "4318:4318"
+
+volumes:
+  ollama-data:
+
