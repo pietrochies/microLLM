@@ -71,6 +71,7 @@ docker logs -f telemetry-worker
 ## Entregas relacionadas ao enunciado
 
 - Diagrama e decisoes de arquitetura: [docs/architecture.md](docs/architecture.md)
+- Relatorio tecnico: [docs/technical-report.md](docs/technical-report.md)
 - Evolucao para Kubernetes: [docs/cloud-evolution.md](docs/cloud-evolution.md)
 - Plano de entregas: [docs/roadmap.md](docs/roadmap.md)
 
