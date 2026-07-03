@@ -2,7 +2,7 @@
 
 MVP academico para a disciplina Engenharia de Software II.
 
-O objetivo e demonstrar uma plataforma simples de agentes conversacionais baseada em microsservicos, com execucao local via Docker Compose e sem dependencia de nuvem.
+O objetivo e demonstrar uma plataforma simples de agentes conversacionais baseada em microsservicos, com execucao local via Docker Compose e sem dependencia de nuvem. Para fins de praticidade e pouca experiença com as ferramentas, foi utilizado um agente de codigo.
 
 ## Escopo do MVP
 
@@ -77,13 +77,6 @@ docker logs -f telemetry-worker
 
 ## Versionamento
 
-Este projeto deve ser mantido em um repositorio GitHub. Sugestao:
+Este projeto deve ser mantido em um repositorio GitHub.
 
-```bash
-git init
-git add .
-git commit -m "Cria esqueleto do MVP"
-git branch -M main
-git remote add origin https://github.com/SEU_USUARIO/NOME_DO_REPOSITORIO.git
-git push -u origin main
-```
+
