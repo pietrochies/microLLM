@@ -27,3 +27,4 @@ git push -u origin main
 - `feature/infra`: Docker, observabilidade e mensageria.
 - Pull requests para revisar antes de juntar na `main`.
 
+##alterei algo
