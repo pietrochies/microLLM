@@ -7,12 +7,15 @@ services:
       MEMORY_SERVICE_URL: http://memory-service:8002
       LLM_GATEWAY_URL: http://llm-gateway:8001
       TOOL_REGISTRY_URL: http://tool-registry:8003
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+      TELEMETRY_QUEUE: agent.telemetry
     ports:
       - "8000:8000"
     depends_on:
       - memory-service
       - llm-gateway
       - tool-registry
+      - rabbitmq
 
   llm-gateway:
     build:
@@ -40,6 +43,16 @@ services:
     ports:
       - "8003:8003"
 
+  telemetry-worker:
+    build:
+      context: ../services/telemetry-worker
+    container_name: telemetry-worker
+    environment:
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+      TELEMETRY_QUEUE: agent.telemetry
+    depends_on:
+      - rabbitmq
+
   ollama:
     image: ollama/ollama:latest
     container_name: ollama
@@ -65,4 +78,3 @@ services:
 
 volumes:
   ollama-data:
-

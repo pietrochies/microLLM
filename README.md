@@ -12,11 +12,12 @@ Este repositorio implementa a primeira versao funcional da plataforma:
 - `llm-gateway`: proxy simples para um modelo local servido pelo Ollama.
 - `memory-service`: memoria de conversacao em memoria local, com interface HTTP.
 - `tool-registry`: catalogo minimo de ferramentas; inclui calculadora.
+- `telemetry-worker`: consumidor de eventos assincronos publicados no RabbitMQ.
 - `ollama`: servico local para execucao de modelo de linguagem.
 
 Tambem ficam preparados no `docker-compose.yaml` os servicos de apoio para evolucao do trabalho:
 
-- RabbitMQ para comunicacao assincrona.
+- RabbitMQ para comunicacao assincrona de telemetria.
 - Jaeger para observabilidade.
 
 ## Como executar localmente
@@ -57,6 +58,16 @@ curl -X POST http://localhost:8000/chat \
 - RabbitMQ Management: `http://localhost:15672`
 - Jaeger UI: `http://localhost:16686`
 
+## Fluxo assincrono
+
+A cada chamada bem-sucedida para `POST /chat`, o `agent-service` publica o evento `chat.completed` na fila `agent.telemetry` do RabbitMQ.
+
+O `telemetry-worker` consome essa fila e registra o evento no log do container:
+
+```bash
+docker logs -f telemetry-worker
+```
+
 ## Entregas relacionadas ao enunciado
 
 - Diagrama e decisoes de arquitetura: [docs/architecture.md](docs/architecture.md)
@@ -75,4 +86,3 @@ git branch -M main
 git remote add origin https://github.com/SEU_USUARIO/NOME_DO_REPOSITORIO.git
 git push -u origin main
 ```
-

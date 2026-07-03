@@ -16,8 +16,8 @@
 
 ## Entrega 3 - Mensageria
 
-- Publicar eventos de telemetria no RabbitMQ.
-- Criar consumidor simples para registrar eventos.
+- Publicar eventos de telemetria no RabbitMQ. Concluido no fluxo `chat.completed`.
+- Criar consumidor simples para registrar eventos. Concluido com `telemetry-worker`.
 
 ## Entrega 4 - RAG e memoria persistente
 
@@ -30,4 +30,3 @@
 - Integrar OpenTelemetry com Jaeger.
 - Preparar relatorio tecnico.
 - Gravar video de demonstracao.
-

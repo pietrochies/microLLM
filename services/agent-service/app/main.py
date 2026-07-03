@@ -1,10 +1,13 @@
 import os
 import re
+from datetime import UTC, datetime
 from typing import Any
 
 import httpx
 from fastapi import FastAPI
 from pydantic import BaseModel
+
+from app.telemetry import publish_chat_completed
 
 
 MEMORY_SERVICE_URL = os.getenv("MEMORY_SERVICE_URL", "http://memory-service:8002")
@@ -46,6 +49,18 @@ async def chat(request: ChatRequest) -> ChatResponse:
         answer = llm_response.json()["response"]
 
         await save_message(client, request.conversation_id, "assistant", answer)
+
+    await publish_chat_completed(
+        {
+            "event": "chat.completed",
+            "conversation_id": request.conversation_id,
+            "message": request.message,
+            "answer_preview": answer[:120],
+            "used_tool": tool_result["tool"] if tool_result else None,
+            "tool_result": tool_result,
+            "created_at": datetime.now(UTC).isoformat(),
+        }
+    )
 
     return ChatResponse(
         conversation_id=request.conversation_id,
@@ -108,4 +123,3 @@ def build_prompt(
         f"{tool_text}\n\n"
         f"Pergunta atual: {message}"
     )
-

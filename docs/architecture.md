@@ -13,7 +13,8 @@ flowchart LR
     Agent --> Tools[tool-registry]
     Agent --> LLM[llm-gateway]
     LLM --> Ollama[Ollama local]
-    Agent -. eventos futuros .-> RabbitMQ[RabbitMQ]
+    Agent -. evento chat.completed .-> RabbitMQ[RabbitMQ]
+    RabbitMQ -. consome telemetria .-> Telemetry[telemetry-worker]
     Agent -. traces futuros .-> Jaeger[Jaeger]
 ```
 
@@ -25,7 +26,8 @@ flowchart LR
 | `llm-gateway` | Abstrai o provedor de LLM e conversa com o Ollama por HTTP. |
 | `memory-service` | Armazena historico de conversas. No MVP usa memoria local; na evolucao deve usar Redis e PostgreSQL. |
 | `tool-registry` | Expõe ferramentas disponiveis para o agente. No MVP implementa calculadora. |
-| `RabbitMQ` | Reservado para telemetria e fluxos assincronos na proxima iteracao. |
+| `telemetry-worker` | Consome eventos de telemetria publicados no RabbitMQ e registra os eventos no log. |
+| `RabbitMQ` | Message broker usado no MVP para comunicacao assincrona de telemetria. |
 | `Jaeger` | Reservado para rastreamento distribuido na proxima iteracao. |
 
 ## Fluxo principal
@@ -36,11 +38,13 @@ flowchart LR
 4. O agente envia prompt consolidado para o `llm-gateway`.
 5. O `llm-gateway` chama o Ollama local.
 6. A resposta final e salva na memoria e devolvida ao cliente.
+7. O `agent-service` publica o evento `chat.completed` no RabbitMQ.
+8. O `telemetry-worker` consome o evento de forma assincrona e registra no log.
 
 ## Decisoes de arquitetura
 
 - Python/FastAPI foi escolhido para acelerar o MVP e reduzir configuracao inicial.
 - O `llm-gateway` isola o restante da plataforma do provedor de LLM.
 - A memoria com armazenamento em processo e intencionalmente simples; ela demonstra contrato HTTP e pode ser substituida por Redis/PostgreSQL.
+- O RabbitMQ foi usado para telemetria assincrona, evitando bloquear a resposta ao usuario.
 - O Docker Compose e o ambiente principal de execucao local.
-
